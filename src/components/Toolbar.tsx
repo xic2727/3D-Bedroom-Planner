@@ -376,7 +376,7 @@ export default function Toolbar({
         <button
           onClick={onReset}
           className="flex items-center gap-1.5 border border-[#333] bg-[#181818] hover:bg-zinc-800 text-gray-300 hover:text-white font-semibold text-xs px-3 py-2 rounded-xl transition-all"
-          title="清空并重置场景"
+          title="清空场景中的所有家具"
         >
           <RefreshCw className="w-3.5 h-3.5 animate-pulse-slow" />
           <span>重置</span>

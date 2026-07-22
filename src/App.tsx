@@ -146,7 +146,7 @@ export default function App() {
       const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+        if (Array.isArray(parsed.items)) {
           setItems(parsed.items);
           setWallColor(parsed.wallColor || '#ffffff');
           setFloorMaterial(parsed.floorMaterial || 'oak');
@@ -163,7 +163,6 @@ export default function App() {
 
   // Sync state changes to local storage
   useEffect(() => {
-    if (items.length === 0) return;
     const stateToSave = {
       items,
       wallColor,
@@ -286,14 +285,11 @@ export default function App() {
   }, []);
 
   const handleReset = useCallback(() => {
-    if (window.confirm('您确定要重置当前卧室场景吗？所有自定义家具摆放都会恢复到默认布局。')) {
-      setItems(DEFAULT_FURNITURE);
-      setWallColor('#ffffff');
-      setFloorMaterial('oak');
-      setLightingPreset('morning');
+    if (window.confirm('您确定要清空场景中的所有家具吗？')) {
+      setItems([]);
       setSelectedItemId(null);
       setWallDistances(null);
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      setCurrentLayoutId(null);
     }
   }, []);
 
