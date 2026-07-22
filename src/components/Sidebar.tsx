@@ -282,29 +282,35 @@ export default function Sidebar({
 
       {/* 2. ADD FURNITURE CATALOG */}
       <div className="p-4 border-b border-[#222] bg-[#111111]">
-        <div className="flex items-center gap-1.5 text-indigo-400 font-bold text-xs uppercase tracking-wider mb-3">
-          <Plus className="w-4 h-4 text-indigo-500" />
-          <span>添加家具 (Add Furniture)</span>
+        <div className="flex items-center justify-between gap-1.5 mb-2.5">
+          <div className="flex items-center gap-1.5 text-indigo-400 font-bold text-xs uppercase tracking-wider">
+            <Plus className="w-4 h-4 text-indigo-500" />
+            <span>添加家具 ({Object.keys(FURNITURE_PRESETS).length})</span>
+          </div>
         </div>
-        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
+
+        {/* Single Column List View with ample viewport height */}
+        <div className="space-y-1.5 max-h-[480px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
           {Object.entries(FURNITURE_PRESETS).map(([type, preset]) => (
             <button
               key={type}
               onClick={() => onAddFurniture(type as FurnitureType)}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg border border-[#222] bg-[#181818] hover:border-indigo-500/50 hover:bg-indigo-950/10 text-left transition-all group"
+              className="w-full flex items-center justify-between p-2 rounded-lg border border-[#222] bg-[#181818] hover:border-indigo-500/50 hover:bg-indigo-950/20 text-left transition-all group cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl group-hover:scale-110 transition-transform">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-xl group-hover:scale-110 transition-transform shrink-0">
                   {getFurnitureEmoji(type as FurnitureType)}
                 </span>
-                <div>
-                  <div className="text-xs font-bold text-gray-200 group-hover:text-white transition-colors">{getFurnitureLabelCh(type as FurnitureType)}</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-gray-200 group-hover:text-white transition-colors truncate">
+                    {getFurnitureLabelCh(type as FurnitureType)}
+                  </div>
                   <div className="text-[10px] text-gray-500 font-mono">
-                    默认: {Math.round(preset.width * 100)}×{Math.round(preset.depth * 100)}×{Math.round(preset.height * 100)} cm
+                    默认尺寸: {Math.round(preset.width * 100)}×{Math.round(preset.depth * 100)}×{Math.round(preset.height * 100)} cm
                   </div>
                 </div>
               </div>
-              <div className="w-6 h-6 rounded-md bg-[#252528] border border-[#333] group-hover:border-indigo-500 group-hover:bg-indigo-600 flex items-center justify-center text-gray-400 group-hover:text-white transition-all">
+              <div className="w-5 h-5 rounded bg-[#252528] border border-[#333] group-hover:border-indigo-500 group-hover:bg-indigo-600 flex items-center justify-center text-gray-400 group-hover:text-white transition-all shrink-0 ml-2">
                 <Plus className="w-3.5 h-3.5" />
               </div>
             </button>
@@ -312,62 +318,7 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* 3. HARDWARE & FINISH CUSTOMIZER */}
-      <div className="p-4 border-b border-[#222] bg-[#111111]">
-        <div className="flex items-center gap-1.5 text-indigo-400 font-bold text-xs uppercase tracking-wider mb-3">
-          <Layers className="w-4 h-4 text-indigo-500" />
-          <span>硬装基底定制 (Walls & Floors)</span>
-        </div>
 
-        {/* Floor Finish Select */}
-        <div className="mb-3">
-          <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide block mb-1.5">地面铺装材质</label>
-          <div className="grid grid-cols-2 gap-1.5">
-            {[
-              { id: 'oak', label: '浅橡木地板' },
-              { id: 'walnut', label: '胡桃木地板' },
-              { id: 'carpet', label: '米色羊毛地毯' },
-              { id: 'concrete', label: '极简微水泥' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                onClick={() => onFloorMaterialChange(f.id as FloorMaterial)}
-                className={`text-xs p-1.5 rounded-lg border font-semibold transition-all ${
-                  floorMaterial === f.id
-                    ? 'border-indigo-500 bg-indigo-950/40 text-indigo-400 font-bold'
-                    : 'border-[#333] hover:border-zinc-700 text-gray-400 bg-[#181818]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Wall Color presets */}
-        <div>
-          <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide block mb-1.5">墙壁艺术乳胶漆</label>
-          <div className="flex items-center gap-2">
-            {wallColorPresets.map((wp) => (
-              <button
-                key={wp.value}
-                onClick={() => onWallColorChange(wp.value)}
-                style={{ backgroundColor: wp.value }}
-                className={`w-6 h-6 rounded-full border shadow-md transition-all relative ${
-                  wallColor === wp.value
-                    ? 'scale-110 ring-2 ring-indigo-500/50 border-indigo-500'
-                    : 'border-zinc-800 hover:scale-105'
-                }`}
-                title={wp.name}
-              >
-                {wallColor === wp.value && (
-                  <Check className="w-3.5 h-3.5 text-zinc-900 font-bold absolute inset-0 m-auto" />
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* 4. SELECTION INSPECTOR (Visible only when item selected) */}
       <div className="flex-1 p-4 bg-[#111111]">

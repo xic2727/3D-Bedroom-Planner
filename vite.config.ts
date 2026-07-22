@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './', // 相对路径，确保在 GitHub Pages 子路径下能正常加载静态资源
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
