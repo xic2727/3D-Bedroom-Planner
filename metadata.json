@@ -1,0 +1,6 @@
+{
+  "name": "3D Bedroom Planner",
+  "description": "Interactive 3D bedroom modeler and layout planner with real-time dimensions, furniture dragging, floor plan export, and lighting simulations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
