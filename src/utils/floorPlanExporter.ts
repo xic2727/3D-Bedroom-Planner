@@ -55,12 +55,17 @@ export function drawFloorPlanToCanvas(
       children_wood_bed_135_200: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#faf5f0',
       children_wood_bed_120_200: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#faf5f0',
       children_wood_bed_120_180: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#faf5f0',
+      princess_kids_bed_135: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#faf5f0',
+      princess_kids_bed_150: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#faf5f0',
       corner_bookshelf: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
       bookshelf_1: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
       bookshelf_2: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
       bookshelf_3: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
       single_column_cabinet: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
       single_column_tall_cabinet: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
+      children_wide_storage_cabinet: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
+      children_narrow_storage_cabinet: theme === 'blueprint' ? 'rgba(230, 180, 120, 0.15)' : '#fdf2e9',
+      bed_150_200: theme === 'blueprint' ? 'rgba(0, 180, 216, 0.2)' : '#f2f4f4',
     } as Record<string, string>,
   };
 
@@ -135,7 +140,7 @@ export function drawFloorPlanToCanvas(
     ctx.stroke();
 
     // Custom Architectural Symbols for items
-    if (item.type === 'bed') {
+    if (item.type === 'bed' || item.type === 'bed_150_200') {
       // Draw headboard
       ctx.fillStyle = colors.wall;
       ctx.fillRect(-iw / 2, -id / 2, iw, id * 0.08);
@@ -294,7 +299,14 @@ export function drawFloorPlanToCanvas(
       ctx.moveTo(-iw / 2, id * 0.1);
       ctx.lineTo(iw / 2, id * 0.1);
       ctx.stroke();
-    } else if (item.type === 'children_wood_bed' || item.type === 'children_wood_bed_135_200' || item.type === 'children_wood_bed_120_200' || item.type === 'children_wood_bed_120_180') {
+    } else if (
+      item.type === 'children_wood_bed' ||
+      item.type === 'children_wood_bed_135_200' ||
+      item.type === 'children_wood_bed_120_200' ||
+      item.type === 'children_wood_bed_120_180' ||
+      item.type === 'princess_kids_bed_135' ||
+      item.type === 'princess_kids_bed_150'
+    ) {
       // Draw headboard cushion part
       ctx.fillStyle = theme === 'blueprint' ? 'rgba(74, 117, 89, 0.25)' : '#e4eee6'; // very soft green/sage background
       ctx.fillRect(-iw / 2 + 8, -id / 2, iw - 16, id * 0.08);
@@ -494,7 +506,11 @@ export function drawFloorPlanToCanvas(
           ? '单列组合矮柜 (42×33cm)'
           : item.type === 'single_column_tall_cabinet'
           ? '单列组合高柜 (42×33cm)'
-          : '书架';
+          : item.type === 'children_wide_storage_cabinet'
+          ? '儿童宽置物柜 (75×32cm)'
+          : item.type === 'children_narrow_storage_cabinet'
+          ? '儿童窄置物柜 (38.5×32cm)'
+          : '置物柜';
 
       ctx.fillText(chLabel, 0, -6);
 

@@ -264,7 +264,8 @@ export default function Canvas3D({
     });
 
     switch (item.type) {
-      case 'bed': {
+      case 'bed':
+      case 'bed_150_200': {
         // Bed base
         const baseH = h * 0.35;
         const baseGeo = new THREE.BoxGeometry(w, baseH, d);
@@ -383,31 +384,29 @@ export default function Canvas3D({
       case 'children_wood_bed':
       case 'children_wood_bed_135_200':
       case 'children_wood_bed_120_200':
-      case 'children_wood_bed_120_180': {
-        // Bed base frame height: 0.37m, floor clearance (legs): 0.21m, rail height: 0.16m
+      case 'children_wood_bed_120_180':
+      case 'princess_kids_bed_135':
+      case 'princess_kids_bed_150': {
+        // Bed base frame height: 0.35m (350mm), floor clearance (legs): 0.21m (210mm), rail height: 0.14m
         const legH = 0.21;
-        const railH = 0.16;
+        const railH = 0.14;
 
-        // Wood Material for the bed frame and posts
-        const bedWoodMat = mainMat; // uses custom color (default: warm walnut/oak)
+        // Wood Material for the bed frame and posts (warm natural oak/pine)
+        const bedWoodMat = mainMat; // uses item.color or default #dfb185
 
-        // Forest green velvet upholstery for cushion
-        const sageGreenFabricMat = new THREE.MeshStandardMaterial({
-          color: 0x1e3a27, // beautiful dark forest green matching the image
-          roughness: 0.85,
+        // Soft beige/cream upholstery fabric for the tufted arched headboard cushion
+        const creamFabricMat = new THREE.MeshStandardMaterial({
+          color: 0xf3efe6, // warm soft cream matching product photo
+          roughness: 0.88,
           metalness: 0.05,
         });
 
-        // Bright red gloss finish for the post finial balls
-        const redFinialMat = new THREE.MeshStandardMaterial({
-          color: 0xc02929, // elegant classic red
-          roughness: 0.2,
-          metalness: 0.1,
-        });
+        // Turned wooden finial balls matching the bed wood
+        const woodFinialMat = bedWoodMat;
 
         // 1. Four corner posts
         const postD = 0.055; // Post thickness
-        const headPostH = 0.76; // Posts end at 76cm high, while central headboard arches higher to 1.00m
+        const headPostH = Math.min(h * 0.72, 1.05); // Posts end below peak arch
         const footPostH = 0.45; // Footboard posts: 45cm
 
         // Headboard Left Post
@@ -423,7 +422,7 @@ export default function Canvas3D({
         postHR.castShadow = true;
         group.add(postHR);
 
-        // Cute neck collars and red finial ball knobs on top of headboard posts
+        // Cute neck collars and turned wooden finial ball knobs on top of headboard posts
         const collarGeo = new THREE.CylinderGeometry(postD * 0.45, postD * 0.45, 0.035, 16);
         
         // Left headboard post finial
@@ -434,7 +433,7 @@ export default function Canvas3D({
 
         const finialR = postD * 0.72; // ~4.0cm radius knob
         const finialGeo = new THREE.SphereGeometry(finialR, 20, 20);
-        const finialHL = new THREE.Mesh(finialGeo, redFinialMat);
+        const finialHL = new THREE.Mesh(finialGeo, woodFinialMat);
         finialHL.position.set(-w / 2 + postD / 2, headPostH + 0.035 + finialR, -d / 2 + postD / 2);
         finialHL.castShadow = true;
         group.add(finialHL);
@@ -445,7 +444,7 @@ export default function Canvas3D({
         collarHR.castShadow = true;
         group.add(collarHR);
 
-        const finialHR = new THREE.Mesh(finialGeo, redFinialMat);
+        const finialHR = new THREE.Mesh(finialGeo, woodFinialMat);
         finialHR.position.set(w / 2 - postD / 2, headPostH + 0.035 + finialR, -d / 2 + postD / 2);
         finialHR.castShadow = true;
         group.add(finialHR);
@@ -474,7 +473,7 @@ export default function Canvas3D({
 
         const finialFootR = postD * 0.6;
         const finialFootGeo = new THREE.SphereGeometry(finialFootR, 16, 16);
-        const finialFL = new THREE.Mesh(finialFootGeo, redFinialMat);
+        const finialFL = new THREE.Mesh(finialFootGeo, woodFinialMat);
         finialFL.position.set(-w / 2 + postD / 2, footPostH + 0.025 + finialFootR, d / 2 - postD / 2);
         finialFL.castShadow = true;
         group.add(finialFL);
@@ -485,7 +484,7 @@ export default function Canvas3D({
         collarFR.castShadow = true;
         group.add(collarFR);
 
-        const finialFR = new THREE.Mesh(finialFootGeo, redFinialMat);
+        const finialFR = new THREE.Mesh(finialFootGeo, woodFinialMat);
         finialFR.position.set(w / 2 - postD / 2, footPostH + 0.025 + finialFootR, d / 2 - postD / 2);
         finialFR.castShadow = true;
         group.add(finialFR);
@@ -601,13 +600,13 @@ export default function Canvas3D({
           bevelSegments: 3,
         };
         const cushionGeo = new THREE.ExtrudeGeometry(cushionShape, cushionExtSettings);
-        const cushion = new THREE.Mesh(cushionGeo, sageGreenFabricMat);
-        // Shift forward so the padded velvet cushions pop out elegantly
+        const cushion = new THREE.Mesh(cushionGeo, creamFabricMat);
+        // Shift forward so the padded soft cushion pops out elegantly
         cushion.position.set(0, cushionInset, 0.012);
         cushion.castShadow = true;
         headboardGroup.add(cushion);
 
-        // C. Secondary inner upholstery tier / stitch trim line to match high-end luxury stitching in the photo
+        // C. Secondary inner upholstery tier / stitch trim line
         const innerInset = cushionInset + 0.032;
         const innerShape = createDoubleArchedShape(headPanelW, headMaxH, innerInset);
         const innerExtSettings = {
@@ -619,7 +618,7 @@ export default function Canvas3D({
         };
         const innerGeo = new THREE.ExtrudeGeometry(innerShape, innerExtSettings);
         const innerCushion = new THREE.Mesh(innerGeo, new THREE.MeshStandardMaterial({
-          color: 0x142a1c, // slightly deeper shade for contrast shadow detailing
+          color: 0xe5ded3, // warm soft cream inner cushion shade
           roughness: 0.9,
         }));
         innerCushion.position.set(0, innerInset, 0.035);
@@ -2185,6 +2184,411 @@ export default function Canvas3D({
 
         knightGroup.castShadow = true;
         group.add(knightGroup);
+
+        break;
+      }
+
+      case 'children_wide_storage_cabinet': {
+        // European Beech Children's Wide Storage Cabinet (儿童宽置物柜)
+        // Dimensions from product photo: w = 0.75m (75cm), d = 0.32m (32cm), h = 1.04m (104cm), leg clearance = 0.055m (5.5cm)
+        const woodMat = mainMat; // European Beech wood natural finish
+        const panelThick = 0.018; // 1.8cm solid beech wood panels
+        const backMat = new THREE.MeshStandardMaterial({ color: 0xebd2b4, roughness: 0.9 });
+        const darkKnobMat = new THREE.MeshStandardMaterial({ color: 0x4a2e1d, roughness: 0.7 }); // dark solid wood knob
+        const doorWoodMat = new THREE.MeshStandardMaterial({ color: 0xdfb185, roughness: 0.7 });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.8 });
+
+        const bookMats = [
+          new THREE.MeshStandardMaterial({ color: 0xc39bd3, roughness: 0.85 }), // lavender
+          new THREE.MeshStandardMaterial({ color: 0x76d7c4, roughness: 0.85 }), // mint
+          new THREE.MeshStandardMaterial({ color: 0xf8c471, roughness: 0.85 }), // pastel yellow
+          new THREE.MeshStandardMaterial({ color: 0x85c1e9, roughness: 0.85 }), // sky blue
+        ];
+
+        const legH = 0.055; // 5.5cm cylindrical turned wooden legs
+        const bodyH = h - legH; // 0.985m
+
+        // 1. Four Cylindrical Wooden Legs (5.5cm high)
+        const legR = 0.022; // 2.2cm leg radius
+        const legGeo = new THREE.CylinderGeometry(legR, legR * 0.85, legH, 16);
+        const legOffsetX = w / 2 - 0.05;
+        const legOffsetZ = d / 2 - 0.05;
+
+        const legPositions = [
+          [-legOffsetX, legH / 2, -legOffsetZ],
+          [legOffsetX, legH / 2, -legOffsetZ],
+          [-legOffsetX, legH / 2, legOffsetZ],
+          [legOffsetX, legH / 2, legOffsetZ],
+        ];
+
+        legPositions.forEach(([lx, ly, lz]) => {
+          const leg = new THREE.Mesh(legGeo, woodMat);
+          leg.position.set(lx, ly, lz);
+          leg.castShadow = true;
+          group.add(leg);
+        });
+
+        // 2. Outer Carcass Box (Bottom, Top, Left & Right Panels, Backboard)
+        // Bottom Plate
+        const bottomPlate = new THREE.Mesh(new THREE.BoxGeometry(w, panelThick, d), woodMat);
+        bottomPlate.position.set(0, legH + panelThick / 2, 0);
+        bottomPlate.castShadow = true;
+        bottomPlate.receiveShadow = true;
+        group.add(bottomPlate);
+
+        // Top Plate
+        const topPlate = new THREE.Mesh(new THREE.BoxGeometry(w, panelThick, d), woodMat);
+        topPlate.position.set(0, h - panelThick / 2, 0);
+        topPlate.castShadow = true;
+        topPlate.receiveShadow = true;
+        group.add(topPlate);
+
+        // Outer Left Side Panel
+        const sideL = new THREE.Mesh(new THREE.BoxGeometry(panelThick, bodyH - panelThick * 2, d), woodMat);
+        sideL.position.set(-w / 2 + panelThick / 2, legH + bodyH / 2, 0);
+        sideL.castShadow = true;
+        sideL.receiveShadow = true;
+        group.add(sideL);
+
+        // Outer Right Side Panel
+        const sideR = new THREE.Mesh(new THREE.BoxGeometry(panelThick, bodyH - panelThick * 2, d), woodMat);
+        sideR.position.set(w / 2 - panelThick / 2, legH + bodyH / 2, 0);
+        sideR.castShadow = true;
+        sideR.receiveShadow = true;
+        group.add(sideR);
+
+        // Backboard
+        const backBoard = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, bodyH - panelThick * 2, panelThick), backMat);
+        backBoard.position.set(0, legH + bodyH / 2, -d / 2 + panelThick / 2);
+        backBoard.castShadow = true;
+        backBoard.receiveShadow = true;
+        group.add(backBoard);
+
+        // 3. Central Vertical Divider Panel (divides into 2 equal columns)
+        const innerWidth = w - panelThick * 3; // ~0.696m total inner width
+        const colW = innerWidth / 2; // ~0.348m per column
+        const innerH = bodyH - panelThick * 2; // ~0.949m inner height
+
+        const midDivider = new THREE.Mesh(new THREE.BoxGeometry(panelThick, innerH, d - panelThick), woodMat);
+        midDivider.position.set(0, legH + bodyH / 2, panelThick / 2);
+        midDivider.castShadow = true;
+        midDivider.receiveShadow = true;
+        group.add(midDivider);
+
+        // 4. Horizontal Shelves
+        // Middle Horizontal Partition Shelf
+        const bottomSectionH = 0.42; // bottom section height
+        const midShelfY = legH + panelThick + bottomSectionH;
+
+        const midShelf = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, panelThick, d - panelThick), woodMat);
+        midShelf.position.set(0, midShelfY, panelThick / 2);
+        midShelf.castShadow = true;
+        midShelf.receiveShadow = true;
+        group.add(midShelf);
+
+        // Upper Horizontal Shelf in Open Top Section
+        const topSectionH = innerH - bottomSectionH - panelThick; // ~0.511m
+        const upperShelfY = midShelfY + panelThick + topSectionH / 2;
+
+        const upperShelf = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, panelThick, d - panelThick), woodMat);
+        upperShelf.position.set(0, upperShelfY, panelThick / 2);
+        upperShelf.castShadow = true;
+        upperShelf.receiveShadow = true;
+        group.add(upperShelf);
+
+        // 5. BOTTOM LEFT DRAWER (X < 0)
+        const drawerH = 0.16; // 16cm height drawer
+        const drawerW = colW - 0.006;
+        const drawerY = legH + panelThick + drawerH / 2 + 0.002;
+        const drawerD = 0.018; // drawer face thickness
+
+        const drawerFace = new THREE.Mesh(new THREE.BoxGeometry(drawerW, drawerH - 0.004, drawerD), woodMat);
+        drawerFace.position.set(-colW / 2 - panelThick / 2, drawerY, d / 2 - drawerD / 2);
+        drawerFace.castShadow = true;
+        group.add(drawerFace);
+
+        // Dark Wooden Round Pull Knob for Drawer
+        const knobR = 0.022; // 2.2cm radius round wooden knob
+        const knobGeo = new THREE.CylinderGeometry(knobR, knobR * 0.9, 0.025, 20);
+        knobGeo.rotateX(Math.PI / 2);
+        const drawerKnob = new THREE.Mesh(knobGeo, darkKnobMat);
+        drawerKnob.position.set(-colW / 2 - panelThick / 2, drawerY, d / 2 + 0.012);
+        drawerKnob.castShadow = true;
+        group.add(drawerKnob);
+
+        // Horizontal shelf above the drawer in bottom left column
+        const drawerShelfY = legH + panelThick + drawerH;
+        const drawerTopShelf = new THREE.Mesh(new THREE.BoxGeometry(colW, panelThick, d - panelThick), woodMat);
+        drawerTopShelf.position.set(-colW / 2 - panelThick / 2, drawerShelfY, panelThick / 2);
+        drawerTopShelf.castShadow = true;
+        group.add(drawerTopShelf);
+
+        // 6. BOTTOM RIGHT ELEPHANT CABINET DOOR (X > 0)
+        const doorH = bottomSectionH - 0.004;
+        const doorW = colW - 0.006;
+        const doorY = legH + panelThick + doorH / 2 + 0.002;
+
+        const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, drawerD), woodMat);
+        doorMesh.position.set(colW / 2 + panelThick / 2, doorY, d / 2 - drawerD / 2);
+        doorMesh.castShadow = true;
+        group.add(doorMesh);
+
+        // Adorable Elephant Carved Silhouette Overlay on bottom right door
+        const elephantGroup = new THREE.Group();
+        elephantGroup.position.set(colW / 2 + panelThick / 2, doorY, d / 2 + 0.001);
+
+        // Elephant Body
+        const eleBodyGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.012, 24);
+        eleBodyGeo.rotateX(Math.PI / 2);
+        const eleBody = new THREE.Mesh(eleBodyGeo, doorWoodMat);
+        eleBody.position.set(0.01, -0.02, 0);
+        elephantGroup.add(eleBody);
+
+        // Elephant Head
+        const eleHeadGeo = new THREE.SphereGeometry(0.06, 16, 16);
+        const eleHead = new THREE.Mesh(eleHeadGeo, doorWoodMat);
+        eleHead.scale.set(1, 1, 0.2);
+        eleHead.position.set(-0.04, 0.05, 0);
+        elephantGroup.add(eleHead);
+
+        // Elephant Trunk
+        const trunkShape = new THREE.Shape();
+        trunkShape.moveTo(0, 0);
+        trunkShape.quadraticCurveTo(-0.04, -0.06, -0.03, -0.12);
+        trunkShape.quadraticCurveTo(-0.01, -0.14, 0.01, -0.10);
+        const trunkExt = { depth: 0.012, bevelEnabled: false };
+        const trunkMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(trunkShape, trunkExt), doorWoodMat);
+        trunkMesh.position.set(-0.06, 0.04, -0.006);
+        elephantGroup.add(trunkMesh);
+
+        // Elephant Big Ear
+        const earGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.014, 16);
+        earGeo.rotateX(Math.PI / 2);
+        const eleEar = new THREE.Mesh(earGeo, new THREE.MeshStandardMaterial({ color: 0xce9e72, roughness: 0.75 }));
+        eleEar.position.set(0.02, 0.04, 0.002);
+        elephantGroup.add(eleEar);
+
+        // Elephant Eye
+        const eyeGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.016, 12);
+        eyeGeo.rotateX(Math.PI / 2);
+        const eleEye = new THREE.Mesh(eyeGeo, darkKnobMat);
+        eleEye.position.set(-0.05, 0.07, 0.004);
+        elephantGroup.add(eleEye);
+
+        group.add(elephantGroup);
+
+        // 7. DECORATIVE ITEMS ON OPEN SHELVES & TOP
+        const leftColCenterX = -colW / 2 - panelThick / 2;
+        const topTierY = upperShelfY + panelThick / 2;
+
+        for (let b = 0; b < 5; b++) {
+          const bkH = 0.18;
+          const bkD = 0.16;
+          const bkW = 0.022;
+          const bk = new THREE.Mesh(new THREE.BoxGeometry(bkW, bkH, bkD), bookMats[b % bookMats.length]);
+          bk.position.set(leftColCenterX - 0.08 + b * 0.025, topTierY + bkH / 2 + 0.005, 0);
+          if (b === 4) bk.rotation.z = -0.18; // leaning book
+          bk.castShadow = true;
+          group.add(bk);
+        }
+
+        const rightColCenterX = colW / 2 + panelThick / 2;
+        const basketW = colW * 0.72;
+        const basketH = 0.13;
+        const basketD = d * 0.72;
+        const basket = new THREE.Mesh(new THREE.BoxGeometry(basketW, basketH, basketD), whiteMat);
+        basket.position.set(rightColCenterX, topTierY + basketH / 2 + 0.005, 0);
+        basket.castShadow = true;
+        group.add(basket);
+
+        const topY = h;
+        const clockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.015, 20), whiteMat);
+        clockBody.rotation.x = Math.PI / 2;
+        clockBody.position.set(-0.18, topY + 0.045, 0);
+        clockBody.castShadow = true;
+        group.add(clockBody);
+
+        const potMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+        const plantMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.85 });
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.06, 16), potMat);
+        pot.position.set(0.18, topY + 0.03, 0);
+        pot.castShadow = true;
+        group.add(pot);
+
+        const plantCrown = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), plantMat);
+        plantCrown.position.set(0.18, topY + 0.08, 0);
+        plantCrown.castShadow = true;
+        group.add(plantCrown);
+
+        break;
+      }
+
+      case 'children_narrow_storage_cabinet': {
+        // European Beech Children's Narrow Storage Cabinet (儿童窄置物柜)
+        // Dimensions: w = 0.385m (38.5cm), d = 0.32m (32cm), h = 1.04m (104cm), leg clearance = 0.055m (5.5cm)
+        const woodMat = mainMat; // European Beech wood natural finish (#dfb185)
+        const panelThick = 0.018; // 1.8cm solid beech wood panels
+        const backMat = new THREE.MeshStandardMaterial({ color: 0xebd2b4, roughness: 0.9 });
+        const darkKnobMat = new THREE.MeshStandardMaterial({ color: 0x4a2e1d, roughness: 0.7 });
+        const doorWoodMat = new THREE.MeshStandardMaterial({ color: 0xdfb185, roughness: 0.7 });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.8 });
+
+        const bookMats = [
+          new THREE.MeshStandardMaterial({ color: 0xc39bd3, roughness: 0.85 }),
+          new THREE.MeshStandardMaterial({ color: 0x76d7c4, roughness: 0.85 }),
+          new THREE.MeshStandardMaterial({ color: 0xf8c471, roughness: 0.85 }),
+        ];
+
+        const legH = 0.055; // 5.5cm cylindrical turned wooden legs
+        const bodyH = h - legH; // 0.985m
+
+        // 1. Four Cylindrical Wooden Legs (5.5cm high)
+        const legR = 0.022;
+        const legGeo = new THREE.CylinderGeometry(legR, legR * 0.85, legH, 16);
+        const legOffsetX = w / 2 - 0.045;
+        const legOffsetZ = d / 2 - 0.045;
+
+        const legPositions = [
+          [-legOffsetX, legH / 2, -legOffsetZ],
+          [legOffsetX, legH / 2, -legOffsetZ],
+          [-legOffsetX, legH / 2, legOffsetZ],
+          [legOffsetX, legH / 2, legOffsetZ],
+        ];
+
+        legPositions.forEach(([lx, ly, lz]) => {
+          const leg = new THREE.Mesh(legGeo, woodMat);
+          leg.position.set(lx, ly, lz);
+          leg.castShadow = true;
+          group.add(leg);
+        });
+
+        // 2. Outer Carcass Box
+        // Bottom Plate
+        const bottomPlate = new THREE.Mesh(new THREE.BoxGeometry(w, panelThick, d), woodMat);
+        bottomPlate.position.set(0, legH + panelThick / 2, 0);
+        bottomPlate.castShadow = true;
+        bottomPlate.receiveShadow = true;
+        group.add(bottomPlate);
+
+        // Top Plate
+        const topPlate = new THREE.Mesh(new THREE.BoxGeometry(w, panelThick, d), woodMat);
+        topPlate.position.set(0, h - panelThick / 2, 0);
+        topPlate.castShadow = true;
+        topPlate.receiveShadow = true;
+        group.add(topPlate);
+
+        // Outer Left Side Panel
+        const sideL = new THREE.Mesh(new THREE.BoxGeometry(panelThick, bodyH - panelThick * 2, d), woodMat);
+        sideL.position.set(-w / 2 + panelThick / 2, legH + bodyH / 2, 0);
+        sideL.castShadow = true;
+        sideL.receiveShadow = true;
+        group.add(sideL);
+
+        // Outer Right Side Panel
+        const sideR = new THREE.Mesh(new THREE.BoxGeometry(panelThick, bodyH - panelThick * 2, d), woodMat);
+        sideR.position.set(w / 2 - panelThick / 2, legH + bodyH / 2, 0);
+        sideR.castShadow = true;
+        sideR.receiveShadow = true;
+        group.add(sideR);
+
+        // Backboard
+        const backBoard = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, bodyH - panelThick * 2, panelThick), backMat);
+        backBoard.position.set(0, legH + bodyH / 2, -d / 2 + panelThick / 2);
+        backBoard.castShadow = true;
+        backBoard.receiveShadow = true;
+        group.add(backBoard);
+
+        // 3. Internal Horizontal Partition Shelves
+        const innerH = bodyH - panelThick * 2;
+        const bottomSectionH = 0.42; // bottom cabinet section height
+        const doorThick = 0.018;
+
+        // Shelf separating bottom cabinet section from open shelves
+        const bottomCabinetShelfY = legH + panelThick + bottomSectionH;
+        const bottomCabinetShelf = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, panelThick, d - panelThick), woodMat);
+        bottomCabinetShelf.position.set(0, bottomCabinetShelfY, panelThick / 2);
+        bottomCabinetShelf.castShadow = true;
+        bottomCabinetShelf.receiveShadow = true;
+        group.add(bottomCabinetShelf);
+
+        // Shelf dividing upper open space into 2 cubbies
+        const upperSpaceH = innerH - bottomSectionH - panelThick;
+        const upperShelfY = bottomCabinetShelfY + panelThick + upperSpaceH / 2;
+        const upperShelf = new THREE.Mesh(new THREE.BoxGeometry(w - panelThick * 2, panelThick, d - panelThick), woodMat);
+        upperShelf.position.set(0, upperShelfY, panelThick / 2);
+        upperShelf.castShadow = true;
+        upperShelf.receiveShadow = true;
+        group.add(upperShelf);
+
+        // 4. Bottom Cabinet Door
+        const doorW = w - panelThick * 2 - 0.004;
+        const doorH = bottomSectionH - 0.004;
+        const doorY = legH + panelThick + doorH / 2 + 0.002;
+
+        const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, doorThick), doorWoodMat);
+        doorMesh.position.set(0, doorY, d / 2 - doorThick / 2);
+        doorMesh.castShadow = true;
+        group.add(doorMesh);
+
+        // Decorative details on the door
+        // A. Round wooden knob on the right
+        const knobR = 0.018;
+        const knobGeo = new THREE.CylinderGeometry(knobR, knobR * 0.9, 0.022, 16);
+        knobGeo.rotateX(Math.PI / 2);
+        const knob = new THREE.Mesh(knobGeo, darkKnobMat);
+        knob.position.set(doorW / 2 - 0.04, doorY, d / 2 + 0.01);
+        knob.castShadow = true;
+        group.add(knob);
+
+        // B. Round finger cutout hole near top left/center
+        const holeR = 0.022;
+        const holeGeo = new THREE.CylinderGeometry(holeR, holeR, doorThick + 0.002, 16);
+        holeGeo.rotateX(Math.PI / 2);
+        const holeMesh = new THREE.Mesh(holeGeo, backMat);
+        holeMesh.position.set(-doorW / 2 + 0.08, doorY + doorH * 0.35, d / 2 - doorThick / 2);
+        group.add(holeMesh);
+
+        // C. Cute decorative dots/cutouts along left edge
+        for (let i = 0; i < 3; i++) {
+          const dotR = 0.01;
+          const dotGeo = new THREE.CylinderGeometry(dotR, dotR, doorThick + 0.002, 12);
+          dotGeo.rotateX(Math.PI / 2);
+          const dotMesh = new THREE.Mesh(dotGeo, backMat);
+          dotMesh.position.set(-doorW / 2 + 0.02, doorY - 0.12 + i * 0.08, d / 2 - doorThick / 2);
+          group.add(dotMesh);
+        }
+
+        // 5. Open shelf items
+        for (let b = 0; b < 3; b++) {
+          const bkH = 0.16;
+          const bkD = 0.16;
+          const bkW = 0.022;
+          const bk = new THREE.Mesh(new THREE.BoxGeometry(bkW, bkH, bkD), bookMats[b % bookMats.length]);
+          bk.position.set(-0.06 + b * 0.025, upperShelfY + panelThick / 2 + bkH / 2 + 0.005, 0);
+          if (b === 2) bk.rotation.z = -0.15;
+          bk.castShadow = true;
+          group.add(bk);
+        }
+
+        const basketW = doorW * 0.7;
+        const basketH = 0.11;
+        const basketD = d * 0.7;
+        const basket = new THREE.Mesh(new THREE.BoxGeometry(basketW, basketH, basketD), whiteMat);
+        basket.position.set(0, bottomCabinetShelfY + panelThick / 2 + upperSpaceH / 4, 0);
+        basket.castShadow = true;
+        group.add(basket);
+
+        const potMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+        const plantMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.85 });
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.05, 16), potMat);
+        pot.position.set(0, h + 0.025, 0);
+        pot.castShadow = true;
+        group.add(pot);
+
+        const plantCrown = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), plantMat);
+        plantCrown.position.set(0, h + 0.07, 0);
+        plantCrown.castShadow = true;
+        group.add(plantCrown);
 
         break;
       }

@@ -28,7 +28,12 @@ export type FurnitureType =
   | 'bookshelf_2'
   | 'bookshelf_3'
   | 'single_column_cabinet'
-  | 'single_column_tall_cabinet';
+  | 'single_column_tall_cabinet'
+  | 'bed_150_200'
+  | 'princess_kids_bed_135'
+  | 'princess_kids_bed_150'
+  | 'children_wide_storage_cabinet'
+  | 'children_narrow_storage_cabinet';
 
 export interface FurnitureItem {
   id: string;
@@ -302,6 +307,46 @@ export const FURNITURE_PRESETS: Record<
     depth: 0.33,
     height: 1.56,
     color: '#dfb185', // warm natural solid wood finish matching the photo
+    materialType: 'wood',
+  },
+  bed_150_200: {
+    name: '双人床 (1.5m×2.0m)',
+    width: 1.50,
+    depth: 2.00,
+    height: 0.85,
+    color: '#e5e1d8',
+    materialType: 'fabric',
+  },
+  princess_kids_bed_135: {
+    name: '糖果公主儿童实木床 (1.35m床 1.44×2.12×1.43m)',
+    width: 1.44,
+    depth: 2.12,
+    height: 1.43,
+    color: '#dfb185',
+    materialType: 'wood',
+  },
+  princess_kids_bed_150: {
+    name: '糖果公主儿童实木床 (1.5m床 1.59×2.12×1.46m)',
+    width: 1.59,
+    depth: 2.12,
+    height: 1.46,
+    color: '#dfb185',
+    materialType: 'wood',
+  },
+  children_wide_storage_cabinet: {
+    name: '儿童宽置物柜 (0.75m×0.32m×1.04m)',
+    width: 0.75,
+    depth: 0.32,
+    height: 1.04,
+    color: '#dfb185', // European Beech wood natural finish matching photo
+    materialType: 'wood',
+  },
+  children_narrow_storage_cabinet: {
+    name: '儿童窄置物柜 (0.385m×0.32m×1.04m)',
+    width: 0.385,
+    depth: 0.32,
+    height: 1.04,
+    color: '#dfb185', // European Beech wood natural finish matching photo
     materialType: 'wood',
   },
 };

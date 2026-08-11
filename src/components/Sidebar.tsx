@@ -118,6 +118,8 @@ export default function Sidebar({
       case 'children_wood_bed_135_200':
       case 'children_wood_bed_120_200':
       case 'children_wood_bed_120_180':
+      case 'princess_kids_bed_135':
+      case 'princess_kids_bed_150':
         return '🧸';
       case 'corner_bookshelf':
       case 'bookshelf_1':
@@ -125,7 +127,11 @@ export default function Sidebar({
       case 'bookshelf_3':
       case 'single_column_cabinet':
       case 'single_column_tall_cabinet':
+      case 'children_wide_storage_cabinet':
+      case 'children_narrow_storage_cabinet':
         return '📚';
+      case 'bed_150_200':
+        return '🛏️';
     }
   };
 
@@ -133,6 +139,8 @@ export default function Sidebar({
     switch (type) {
       case 'bed':
         return '双人大床';
+      case 'bed_150_200':
+        return '标准双人床 (1.5×2.0m)';
       case 'nightstand':
         return '简约床头柜';
       case 'desk':
@@ -181,6 +189,14 @@ export default function Sidebar({
         return '单列组合矮柜 (42×33×121cm)';
       case 'single_column_tall_cabinet':
         return '单列组合高柜 (42×33×156cm)';
+      case 'princess_kids_bed_135':
+        return '糖果公主儿童实木床 (1.35m床)';
+      case 'princess_kids_bed_150':
+        return '糖果公主儿童实木床 (1.5m床)';
+      case 'children_wide_storage_cabinet':
+        return '儿童宽置物柜 (75×32×104cm)';
+      case 'children_narrow_storage_cabinet':
+        return '儿童窄置物柜 (38.5×32×104cm)';
     }
   };
 
